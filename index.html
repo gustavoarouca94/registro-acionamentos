@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0E4D64">
+  <title>Registro de acionamento</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Registro de acionamento</h1>
+      <p>Leva menos de 1 minuto. Só fatos, sem dados de paciente.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="msg" role="status" aria-live="polite"></div>
+    <div id="pendentes" class="alert warn hidden"></div>
+
+    <form id="form" novalidate>
+      <section class="card">
+        <div class="field">
+          <label class="q" for="dataHora">Data e hora do acionamento <span class="req">*</span></label>
+          <input type="datetime-local" id="dataHora" name="dataHora" required>
+          <p class="hint" style="margin-top:6px">Já vem com o horário de agora. Ajuste se registrar depois.</p>
+        </div>
+
+        <div class="field">
+          <span class="q">Hospital <span class="req">*</span></span>
+          <div class="chips col" data-group="hospital" data-list="hospitais" data-type="radio"></div>
+          <input type="text" class="other" data-other-for="hospital" placeholder="Qual hospital?" maxlength="120">
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="field">
+          <span class="q">Caráter <span class="req">*</span></span>
+          <div class="chips" data-group="carater" data-type="radio"></div>
+        </div>
+
+        <div class="field">
+          <span class="q">Setor <span class="req">*</span></span>
+          <div class="chips" data-group="setor" data-list="setores" data-type="radio"></div>
+          <input type="text" class="other" data-other-for="setor" placeholder="Qual setor?" maxlength="120">
+        </div>
+
+        <div class="field">
+          <label class="q" for="especialidade">Especialidade cirúrgica <span class="req">*</span></label>
+          <select id="especialidade" name="especialidade" required></select>
+          <input type="text" class="other" data-other-for="especialidade" placeholder="Qual especialidade?" maxlength="120">
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="field">
+          <span class="q">Quem fez o acionamento? <span class="req">*</span></span>
+          <div class="chips col" data-group="quemAcionou" data-type="radio"></div>
+          <input type="text" class="other" data-other-for="quemAcionou" placeholder="Quem?" maxlength="120">
+        </div>
+
+        <div class="field">
+          <span class="q">Motivo do acionamento <span class="req">*</span></span>
+          <p class="hint">Marque todos que se aplicam.</p>
+          <div class="chips col" data-group="motivos" data-type="checkbox"></div>
+        </div>
+
+        <div class="field">
+          <label class="q" for="motivoDetalhe">Descreva o motivo (opcional)</label>
+          <textarea id="motivoDetalhe" name="motivoDetalhe" maxlength="1000"
+            placeholder="Ex.: duas urgências ao mesmo tempo e o anestesista da equipe do hospital já estava em sala."></textarea>
+        </div>
+
+        <div class="field">
+          <span class="q">O cirurgião comentou ter recebido orientação para dar preferência à equipe de anestesia do hospital?</span>
+          <div class="chips" data-group="orientacaoCirurgiao" data-type="radio"></div>
+        </div>
+
+        <div class="field">
+          <span class="q">O atendimento foi realizado? <span class="req">*</span></span>
+          <div class="chips col" data-group="atendimento" data-type="radio"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="field">
+          <label class="q" for="convenio">Convênio do paciente (opcional)</label>
+          <select id="convenio" name="convenio"></select>
+        </div>
+
+        <div class="field">
+          <label class="q" for="registrante">Seu nome ou CRM (opcional)</label>
+          <p class="hint">Ajuda a evitar registros duplicados e dá peso ao dado. Fica salvo só neste aparelho para o próximo registro.</p>
+          <input type="text" id="registrante" name="registrante" maxlength="120" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label class="q" for="observacoes">Observações (opcional)</label>
+          <div class="alert warn" style="margin-bottom:8px">Não escreva nome, iniciais, prontuário ou qualquer dado do paciente, nem nomes de colegas. Descreva apenas fatos.</div>
+          <textarea id="observacoes" name="observacoes" maxlength="1500"></textarea>
+        </div>
+
+        <!-- Campo-armadilha contra robôs: pessoas não veem -->
+        <div class="hp" aria-hidden="true">
+          <label>Não preencha<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="declaracao" required>
+            <span>Declaro que as informações são verdadeiras e não incluem dados de pacientes.</span>
+          </label>
+        </div>
+      </section>
+
+      <button type="submit" class="btn" id="enviar">Registrar acionamento</button>
+      <p class="notice" style="margin-top:12px">
+        Os dados servem apenas para documentar, de forma agregada, como os acionamentos acontecem.
+        Tratamento conforme a LGPD (Lei 13.709/2018): acesso restrito a pessoas designadas, sem uso para qualquer
+        medida contra colegas. Sem internet, o registro fica guardado no aparelho e é enviado depois.
+      </p>
+    </form>
+
+    <section id="sucesso" class="card hidden">
+      <h2>Registro enviado. Obrigado!</h2>
+      <p id="protocolo" class="notice"></p>
+      <button class="btn" id="novo">Registrar outro acionamento</button>
+    </section>
+  </main>
+
+  <footer class="foot">Registro factual de acionamentos</footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

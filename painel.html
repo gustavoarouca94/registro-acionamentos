@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0E4D64">
+  <title>Painel de acionamentos</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .filters > div { flex: 1 1 180px; }
+    .filters label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .kpi .v { font-size: 1.8rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi .l { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .grid .card { margin: 0; }
+    .hbar { display: grid; grid-template-columns: minmax(110px, 42%) 1fr; gap: 6px 10px; align-items: center; font-size: .88rem; }
+    .hbar .lab { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+    .hbar .track { position: relative; height: 22px; display: flex; align-items: center; gap: 6px; }
+    .hbar .bar { height: 14px; background: var(--primary); border-radius: 0 4px 4px 0; min-width: 2px; }
+    .hbar .num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+    .cols { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--border); padding-top: 8px; }
+    .cols .c { flex: 1; display: flex; align-items: flex-end; height: 100%; cursor: default; }
+    .cols .c i { display: block; width: 100%; background: var(--primary); border-radius: 4px 4px 0 0; min-height: 0; }
+    .cols .c:hover i, .cols .c:focus i { background: var(--accent); }
+    .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; margin-top: 4px; }
+    #tip { position: fixed; pointer-events: none; background: #1A202C; color: #fff; font-size: .8rem; padding: 6px 8px; border-radius: 6px; z-index: 10; display: none; white-space: nowrap; }
+    table { width: 100%; min-width: 1100px; border-collapse: collapse; font-size: .85rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: #fff; }
+    .tablewrap { overflow: auto; max-height: 520px; }
+    .empty { color: var(--muted); font-size: .9rem; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row .btn { width: auto; flex: 1 1 160px; min-height: 44px; font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap wide">
+      <h1>Painel de acionamentos</h1>
+      <p id="sub">Acesso restrito. Informe a chave do painel.</p>
+    </div>
+  </header>
+
+  <main class="wrap wide">
+    <div id="msg" role="status" aria-live="polite"></div>
+
+    <section id="login" class="card" style="max-width:480px">
+      <form id="loginForm">
+        <label class="q" for="chave">Chave do painel</label>
+        <input type="password" id="chave" autocomplete="current-password" required>
+        <label class="check" style="margin:12px 0 14px"><input type="checkbox" id="lembrar"><span>Lembrar neste aparelho</span></label>
+        <button class="btn" type="submit" id="entrar">Entrar</button>
+      </form>
+    </section>
+
+    <section id="painel" class="hidden">
+      <div class="card">
+        <div class="filters">
+          <div>
+            <label for="fPeriodo">Período</label>
+            <select id="fPeriodo">
+              <option value="7">Últimos 7 dias</option>
+              <option value="30" selected>Últimos 30 dias</option>
+              <option value="90">Últimos 90 dias</option>
+              <option value="0">Tudo</option>
+            </select>
+          </div>
+          <div>
+            <label for="fHospital">Hospital</label>
+            <select id="fHospital"><option value="">Todos</option></select>
+          </div>
+          <div>
+            <label for="fCarater">Caráter</label>
+            <select id="fCarater"><option value="">Todos</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <h2>Acionamentos por dia</h2>
+        <div id="porDia"></div>
+      </div>
+
+      <div class="grid">
+        <div class="card"><h2>Por hospital</h2><div id="porHospital"></div></div>
+        <div class="card"><h2>Motivos</h2><div id="porMotivo"></div></div>
+        <div class="card"><h2>Por hora do dia</h2><div id="porHora"></div></div>
+        <div class="card"><h2>Por setor</h2><div id="porSetor"></div></div>
+        <div class="card"><h2>Especialidades</h2><div id="porEspecialidade"></div></div>
+        <div class="card"><h2>Quem acionou</h2><div id="porQuem"></div></div>
+        <div class="card"><h2>Cirurgião relatou orientação de preferência à equipe do hospital</h2><div id="porOrientacao"></div></div>
+        <div class="card"><h2>Atendimento</h2><div id="porAtendimento"></div></div>
+        <div class="card"><h2>Convênio</h2><div id="porConvenio"></div></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Registros</h2>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn secondary" id="csv" type="button">Baixar CSV (filtro atual)</button>
+          <button class="btn secondary" id="atualizar" type="button">Atualizar dados</button>
+          <button class="btn secondary" id="sair" type="button">Sair</button>
+        </div>
+        <div class="tablewrap"><table id="tabela"></table></div>
+      </div>
+    </section>
+  </main>
+  <div id="tip" role="tooltip"></div>
+
+  <script src="config.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>
