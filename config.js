@@ -10,7 +10,6 @@ window.REGISTRO_CONFIG = {
     "Hospital São Marcos",
     "Hospital Memorial São José",
     "Hospital Memorial Star",
-    "Hospital Prontolinda",
     "Outro"
   ],
   setores: [
