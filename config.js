@@ -1,7 +1,7 @@
 // Configuração do registro de acionamentos.
 // Depois de publicar o Apps Script, cole aqui a URL do app da Web (termina em /exec).
 window.REGISTRO_CONFIG = {
-  API_URL: "COLE_AQUI_A_URL_DO_APPS_SCRIPT",
+  API_URL: "https://script.google.com/macros/s/AKfycbwDL7NJbkSOKge6qEE5XzWsG4DHgo4MMlxYZ3n-KbdGe8OoHB7VAzUoubnVNQp1prOc/exec",
 
   // Listas fechadas do formulário. Ajuste à vontade: o backend aceita "Outro" com texto livre.
   hospitais: [
